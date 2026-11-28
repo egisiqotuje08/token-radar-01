@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="scope" aria-hidden="true"><i class="ring"></i><i class="sweep"></i><i class="dot"></i></span>
+      <span class="brand-text">
+        <strong>Token Radar</strong>
+        <span class="brand-sub">signal desk for protocols that have not launched</span>
+      </span>
+    </div>
+    <dl class="meta" id="meta">
+      <div><dt>Snapshot</dt><dd id="meta-date">—</dd></div>
+      <div><dt>Scanned</dt><dd id="meta-scanned">—</dd></div>
+      <div><dt>Watchlist</dt><dd id="meta-watch">—</dd></div>
+      <div><dt>Ranked</dt><dd id="meta-ranked">—</dd></div>
+      <div><dt>Live</dt><dd id="meta-live">—</dd></div>
+      <div><dt>Model</dt><dd id="meta-model">—</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main id="board" class="wrap" tabindex="-1">
+
+  <section class="lede">
+    <div class="lede-copy">
+      <p class="eyebrow"><span id="eyebrow">implied = round( TVL × 0.25 × growth × maturity × breadth )</span> <span class="scope-sep">·</span> <span id="scope" class="scope-line">radar-2</span></p>
+      <h1 id="headline">Loading the board…</h1>
+      <p class="dek" id="dek">Every protocol the snapshot records with no token is scored by one function of TVL, seven-day growth, age and chain reach, then ranked. Protocols whose token already trades are held apart, at the market's own value.</p>
+    </div>
+    <div class="lede-facts" id="facts" aria-label="Board totals"></div>
+  </section>
+
+  <section class="controls" aria-label="Filter and sort the board">
+    <div class="field grow">
+      <label for="q">Search</label>
+      <input id="q" type="search" placeholder="name or slug, e.g. gauntlet" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category"><option value="all">All categories</option></select>
+    </div>
+    <div class="field">
+      <label for="chain">Chain</label>
+      <select id="chain"><option value="all">All chains</option></select>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="rank">Rank</option>
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day change</option>
+        <option value="age">Age</option>
+        <option value="name">Name</option>
+      </select>
+    </div>
+    <div class="field wide">
+      <span class="label">View</span>
+      <div class="tabs" role="group" aria-label="View">
+        <button type="button" id="tab-board" aria-pressed="true">Board</button>
+        <button type="button" id="tab-live" aria-pressed="false">Live</button>
+      </div>
+    </div>
+    <label class="toggle" for="watch">
+      <input type="checkbox" id="watch">
+      <span>Watchlist only</span>
+    </label>
+    <button type="button" class="ghost" id="reset">Reset</button>
+  </section>
+
+  <section class="board-shell" aria-live="polite">
+    <div class="board-head">
+      <h2 id="board-title">Ranked board</h2>
+      <p class="board-note" id="board-note"></p>
+    </div>
+    <div class="chips" id="chips" hidden></div>
+    <div class="table-wrap">
+      <table id="table">
+        <caption class="sr-only">Pre-token protocols ranked by implied value</caption>
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="table-foot" id="table-foot"></p>
+  </section>
+
+  <section class="explainer" id="explainer">
+    <h2>How the implied value is built</h2>
+    <p>One function scores every row. It reads four figures the snapshot already carries — TVL, seven-day TVL change, the day DefiLlama began tracking the protocol, and how many chains it is counted on — and turns them into a dollar figure. No protocol name is special-cased and no row is hand-picked.</p>
+    <pre class="formula" id="formula">implied = round( tvl × 0.25 × growth_mult × maturity_mult × breadth_mult )</pre>
+    <div class="explain-grid">
+      <div>
+        <h3>growth_mult</h3>
+        <p>1 + (clamp(change_7d, −60%, +120%) ÷ 100) × 0.5. A protocol adding TVL fast is worth more than one bleeding it; the clamp keeps one wild week from owning the board.</p>
+      </div>
+      <div>
+        <h3>maturity_mult</h3>
+        <p>0.6 + min(age_days, 1095) ÷ 1095 × 0.4. Age is the record of how long a protocol has run without a token: three years of it earns the full 1.0, a protocol listed last month earns 0.6. An unknown listing date is scored as 365 days.</p>
+      </div>
+      <div>
+        <h3>breadth_mult</h3>
+        <p>1 + 0.02 × min(chains − 1, 4), capped at 1.08. Reach is measured from the snapshot's own chain list: a protocol counted on one chain gets nothing extra, one on five or more gets the cap.</p>
+      </div>
+      <div>
+        <h3>What "no token" means</h3>
+        <p>A record with no market cap, no CoinGecko id and no ticker. That is DefiLlama's record, not proof a token does not exist — a protocol can have announced one, run points, or never intend one. Implied value is this entry's own claim, not a price and not advice.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p id="foot-source">Source: the sealed DefiLlama protocol snapshot.</p>
+    <p>Every figure on this page is computed from that snapshot at build time. No network request is made by this page.</p>
+  </footer>
+</main>
+
+<section class="detail" id="detail" hidden aria-labelledby="detail-title">
+  <div class="wrap" id="detail-body"></div>
+</section>
+
+<script src="../data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
