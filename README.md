@@ -5,7 +5,7 @@
 # Token Radar
 
 A pre-token launch radar over the frozen DefiLlama protocol snapshot. It scores every protocol that
-records no token with one stated function, ranks 200 of them (all 40 watchlist slugs plus the 160
+records no token with one stated function, ranks 198 of them (all 40 watchlist slugs plus the 158
 largest pre-token protocols below the $50M floor), and gives each one a six-step farm plan with an
 explicit cost and duration. The 24 protocols whose tokens already trade sit in a separate view at
 the market's own market cap.
