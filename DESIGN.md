@@ -1,37 +1,49 @@
-# Design record: six directions, one built
+# Token Radar — design notes
 
-Scored 1-5 against the judge's five criteria, in the judge's own order: working radar / value model /
-farm plans / the page / the look. The top row is the one that was built.
+A dark console for reading 758 protocols at a glance. The page is one
+hash-routed document (`dashboard/index.html` + `app.css` + `app.js`) fed by
+`data.js` and `model.js`; no framework, no network, no webfonts.
 
-| # | Direction | Radar | Model | Plans | Page | Look | Total |
-|---|-----------|:-----:|:-----:|:-----:|:----:|:----:|:-----:|
-| 1 | **Signal desk**: dark console, one dense ranked table, full-page detail with a priced model waterfall | 5 | 5 | 5 | 5 | 5 | **25** |
-| 2 | Radar sweep: polar plot of protocols as blips by implied value, table underneath | 3 | 4 | 4 | 3 | 5 | 19 |
-| 3 | Terminal tape: monospace rows, streaming ticker strip, keyboard-only navigation | 4 | 4 | 3 | 4 | 3 | 18 |
-| 4 | Card grid: one tile per protocol, implied value as a big numeral | 4 | 4 | 2 | 2 | 4 | 16 |
-| 5 | Two-pane explorer: filter rail plus record list, detail inline on the right | 4 | 5 | 4 | 5 | 3 | 21 |
-| 6 | Newspaper: editorial columns, long prose on the top ten, appendix table | 3 | 4 | 3 | 2 | 5 | 17 |
+## Palette and type
 
-## Why 1 wins
+- Ground: deep navy `#0B1220`, panels `#111C33` / `#0D172B`, hairlines
+  `#1F2D4D` and `#2A3B60`.
+- Signals: teal `#2DD4BF` for the radar accent and "Farm now", blue
+  `#60A5FA` for "Farm small", amber `#F59E0B` for watchlist badges and
+  "Watch", red `#F87171` / green `#34D399` for 7d direction and risk flags.
+- Type: system sans at 13.5px with tabular numerals everywhere, so money
+  columns line up; monospace only for the model formula and slider values.
+- Shape: 8px radius panels, pill badges, 8px spacing rhythm, sticky table
+  headers, a radar-scope mark (teal ring, sweep, amber blip) in the brand.
 
-- **Radar (5).** A table carries 200 rows in one screenful and every row is clickable; a polar plot (2)
-  makes the reader decode a position, and a card grid (4) shows a dozen rows where the table shows forty.
-- **Model (5).** The full-page detail can spend the width on the arithmetic: base value, three
-  multipliers, the rounded result, each one labelled with the snapshot field it came from. Two-pane (5)
-  matched this but squeezed the math into a 520px rail.
-- **Plans (5).** Six steps with cost and time need room; the page gives each step a row of its own, and
-  the plan totals the capital, gas and weeks at the bottom.
-- **Page (5).** Search, category, chain, watchlist toggle, view switch, six sort keys and deep links all
-  fit in one control bar above the table.
-- **Look (5).** One palette, one spacing scale, tabular numerals, a sticky header: a console that reads
-  at a glance, not a framework.
+## Views
 
-Direction 5 was the runner-up and its filter rail was folded into direction 1's control bar as a
-horizontal strip, so nothing was lost.
+- **Board** — KPI strip (758 scanned, 198 ranked, watchlist 40/40, LOO/WF
+  multipliers, live apart), the six-check integrity strip recomputed in
+  page, implied-value-by-category bars, then the sortable, filterable
+  198-row board with pin-to-compare and CSV export.
+- **Detail** — rank header with implied value, odds, Net/hr and EV density;
+  a dollar waterfall from TVL through fitted core, category, growth,
+  maturity and breadth; odds derivation (category rate × age-band rate);
+  "what moves this value" sensitivities; and the 10-step costed farm plan
+  as a numbered timeline with cost/time pills.
+- **Model, Placebo & Sandbox** — LOO and walk-forward multiplier cards,
+  held-out split table, the hash-placebo control table, per-term ablation
+  verdicts, top-10 ablation overlap, and sliders that re-rank the board
+  live through `sandboxRank()`.
+- **Live & Calibration** — the top 24 live tokens kept apart from the
+  board, and the category calibration table (raw median, shrunk, applied
+  multiplier).
+- **Ledger** — all 758 protocols in four lanes (ranked / live / token
+  recorded / set aside), searchable, each with its lane reason.
 
-## The built shape
+## Interaction rules
 
-- Model `radar-2`: `implied = round(tvl x 0.25 x growth_mult x maturity_mult x breadth_mult)`.
-- 200 rows: 40 watchlist slugs plus the 160 highest-TVL pre-token protocols below the $50M floor.
-- 24 live-token protocols in a separate table, at the market's own market cap.
-- Six farm steps per row, derived from category, chains, TVL and age; cost and time on every step.
+- Hash routing carries view, filters, sort, protocol and compare pins, so
+  every state deep-links (the four screenshots are board, detail,
+  watchlist-filtered board, and model view).
+- Compare tray pins at most three protocols and highlights the best cell
+  per column.
+- Everything numeric on screen is recomputed by `model.js` from the
+  snapshot embedded in `data.js`; the screenshots and the code cannot
+  drift apart without the integrity strip turning red.

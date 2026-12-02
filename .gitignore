@@ -1,5 +1,5 @@
-# build output
 out/
-out2/
+out-check2/
 node_modules/
-*.log
+transcripts.tar.gz
+.env
