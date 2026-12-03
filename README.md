@@ -40,7 +40,7 @@ standard library only, no network.
   browser and verifies it against `board.json`, seal included.
 - `screenshots/` — board, detail, filtered (Farm by net/hour), model.
 - `dossier.json` — written by `buildDossier` from `vendor/makefun-board.ts`;
-  the dashboard source (64,997 bytes) fits whole under the 65,536-byte cap.
+  the dashboard source (64,994 bytes) fits whole under the 65,536-byte cap.
 
 ## Model in one paragraph
 
