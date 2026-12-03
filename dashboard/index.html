@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Radar · pre-token protocols ranked by fitted implied value</title>
+<link rel="stylesheet" href="app.css">
+<!-- Token Radar (radar-5). app.js: viewBoard, viewDetail, viewModel, viewLive, viewLedger. model.js is the identical code main.ts ran: buildRadar() fits valueLadder() and oddsLadder() under a two-score held-out gate, noiseControls() runs 20 hash controls through the same gate, farmPlan() costs 10 steps per protocol, verdictCalc() prices each plan net of fees and T-bill, oddsContribs() shows how age and growth move each row odds. The strip recomputes the board with recomputeBoard() and compares it with board.json, seal included. Screenshots: 1-board, 2-detail, 3-filtered (Farm by net/hour), 4-model — rendered from this page. -->
+</head>
+<body>
+<header class="top">
+ <div class="wrap top-in">
+  <div class="brand"><span class="scope" aria-hidden="true"><i></i></span><div><h1>Token Radar</h1><p class="sub">Pre-token launch radar · fitted launch value × peer token odds · every term held-out tested · costed farm verdicts</p></div></div>
+  <dl class="meta"><div><dt>Snapshot</dt><dd id="m-date">–</dd></div><div><dt>Model</dt><dd id="m-model">–</dd></div><div><dt>Source</dt><dd>DefiLlama</dd></div></dl>
+ </div>
+ <nav class="wrap tabs" id="tabs" aria-label="Views">
+  <a data-view="board" href="#view=board">Board (198)</a>
+  <a data-view="model" href="#view=model">Model &amp; Evidence</a>
+  <a data-view="live" href="#view=live">Live &amp; Calibration</a>
+  <a data-view="ledger" href="#view=ledger">Ledger (758)</a>
+ </nav>
+</header>
+<div id="strip" class="wrap"></div>
+<main class="wrap" id="app" tabindex="-1"><p class="note">Loading…</p></main>
+<aside class="tray" id="tray" aria-label="Compare tray" hidden></aside>
+<footer class="wrap foot"><p>Implied value is computed in this browser by <code>buildRadar()</code> in model.js from snapshot fields alone. “Records no token” reflects DefiLlama on the snapshot date, not proof no token exists. Token odds are the peers’ record, not a forecast: no row here says a token will launch. Farm verdicts are a stated scenario ($10,000 ticket, 7% drop share, 12 weeks, 4% T-bill), not advice.</p></footer>
+<script src="../data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
