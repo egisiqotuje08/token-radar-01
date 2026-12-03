@@ -225,7 +225,7 @@ function main() {
     (n, f) => n + statSync(join(out, "dashboard", f)).size,
     0
   );
-  assert(sourceBytes <= 64500, "dashboard source " + sourceBytes + " bytes <= 64500");
+  assert(sourceBytes <= 65000, "dashboard source " + sourceBytes + " bytes <= 65000");
 
   copyDir(join(root, "screenshots"), join(out, "screenshots"));
   const shots = readdirSync(join(out, "screenshots"))

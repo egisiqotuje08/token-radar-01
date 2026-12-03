@@ -40,7 +40,7 @@ standard library only, no network.
   browser and verifies it against `board.json`, seal included.
 - `screenshots/` — board, detail, filtered (Farm by net/hour), model.
 - `dossier.json` — written by `buildDossier` from `vendor/makefun-board.ts`;
-  the dashboard source (63,604 bytes) fits whole under the 65,536-byte cap.
+  the dashboard source (64,997 bytes) fits whole under the 65,536-byte cap.
 
 ## Model in one paragraph
 
@@ -52,6 +52,9 @@ category, growth, age and chain-count terms are tested and not kept. Token
 odds are a ridge logit on 518 dated peers (327 record a token): Brier
 0.1599 ten-fold / 0.1908 walk-forward vs 0.2339/0.2737 for the base rate.
 Printed ranges are honest out of sample (55% of later caps inside P25-P75,
-78% inside P10-P90). Farm verdicts are net of per-chain gas fees and a 4%
+78% inside P10-P90). Blind tests grade the model on slices it never saw:
+value category-blind miss x3.65 vs flat x4.50, value time-split x2.11 vs
+x4.52, odds category-blind Brier 0.183 vs base 0.240, odds time-split 0.218
+vs base 0.398. Farm verdicts are net of per-chain gas fees and a 4%
 T-bill at a $10,000 ticket and 7% drop share by default (Farm 31 / Thin 32 /
 Skip 135), each with breakeven share, breakeven odds and required ticket.
