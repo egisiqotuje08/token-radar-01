@@ -2,27 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>Token Radar · pre-token by fitted implied value</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token Radar</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="top">
- <div class="wrap top-in">
-  <div class="brand"><span class="scope" aria-hidden="true"><i></i></span><div><h1>Token Radar</h1><p class="sub">Pre-token radar · launch value × peer odds · held-out tested</p></div></div>
-  <dl class="meta"><div><dt>Snapshot</dt><dd id="m-date">–</dd></div><div><dt>Model</dt><dd id="m-model">–</dd></div><div><dt>Source</dt><dd>DefiLlama</dd></div></dl>
- </div>
- <nav class="wrap tabs" id="tabs" >
-  <a data-view="board" href="#view=board">Board (198)</a>
-  <a data-view="model" href="#view=model">Model &amp; Evidence</a>
-  <a data-view="live" href="#view=live">Live &amp; Calibration</a>
-  <a data-view="ledger" href="#view=ledger">Ledger (758)</a>
- </nav>
-</header>
-<div id="strip" class="wrap"></div>
-<main class="wrap" id="app" tabindex="-1"><p class="note">Loading…</p></main>
-<aside class="tray" id="tray"  hidden></aside>
-<footer class="wrap foot"><p>Implied value computed in this browser by <code>buildRadar()</code> from snapshot fields alone. “Records no token” is DefiLlama on the snapshot date, not proof none exists. Odds: peers’ record, not a forecast. Verdicts: stated scenario ($10,000 ticket, 7% drop, 12wk, 4% T-bill), not advice.</p></footer>
+<header id="header"></header>
+<main>
+<section id="cover"></section>
+<section id="controls" aria-label="Scenario and board controls"></section>
+<section id="board" aria-label="Protocol board"></section>
+<aside id="detail" class="dr"></aside>
+<section id="evidence" aria-label="Model evidence"></section>
+<section id="ledger" aria-label="Protocol ledger"></section>
+</main>
+<footer id="footer"></footer>
+<div id="compareTray"></div>
+<div id="scrim"></div>
 <script src="../data.js"></script>
 <script src="model.js"></script>
 <script src="app.js"></script>
