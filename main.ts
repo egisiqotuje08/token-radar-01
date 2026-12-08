@@ -93,7 +93,7 @@ function sealOf(rows) {
 
 function dataFile(snapshot, R) {
   const sensBySlug = {};
-  for (const v of R.sensitivity) {
+  for (const v of R.sensitivity || []) {
     for (const slug of Object.keys(v.ranks)) {
       (sensBySlug[slug] = sensBySlug[slug] || {})[v.key] = v.ranks[slug];
     }
@@ -101,7 +101,7 @@ function dataFile(snapshot, R) {
   const radar = Object.assign({}, R);
   delete radar.ctx;
   radar.rows = R.rows.map((r) => Object.assign({}, r, { sens: sensBySlug[r.slug] }));
-  radar.sensitivity = R.sensitivity.map((v) => ({ key: v.key, label: v.label, top10: v.top10 }));
+  radar.sensitivity = (R.sensitivity || []).map((v) => ({ key: v.key, label: v.label, top10: v.top10 }));
   return {
     meta: {
       model: R.version,
