@@ -9,8 +9,8 @@ ${kv("Pays from",num(r.pays_from)+"%")}${kv("Clears from",num(r.clears_from)+"%"
 ${kv("Robust",r.robust?"Yes":"No")}${kv("Stress cells",num(r.stress_cells)+"/6")}${kv("Net low",fmtUsd(r.net_lo))}${kv("Breakeven odds",num(r.breakeven_odds))}
 ${kv("BE capital",fmtUsd(r.breakeven_capital))}${kv("Kelly hint",r.kelly_fraction==null?"—":num(100*r.kelly_fraction,1)+"%")}${kv("Net/h κ1.0",fmtUsd(r.nph_k1))}${kv("Net/h low",fmtUsd(r.nph_lo))}
 </div></section>
-<p class="classbasis">Class: no symbol/mcap for ${esc(r.name)} and ${esc(r.category)} is not an aside lane → pre-token. Traded tokens sit in priced-comp/aside lanes.</p><section><h3>Waterfall</h3>${water}</section>
-<section><h3>Odds contributions</h3>${contrib}<p>Tenure: age multiplies odds ×${num(od.tenure_mult)} vs 6-month peer (${pct(od.odds_young,1)} → ${pct(r.odds,1)}); tenure enters implied via odds</p><p>Cohort: <b>${cn}</b> (${esc(share)}) ${esc(ctext)}</p></section>
+<p class="classbasis">Class: no symbol/mcap: ${esc(r.name)} and ${esc(r.category)} is not an aside lane → pre-token. Traded tokens sit in priced-comp/aside lanes.</p><section><h3>Waterfall</h3>${water}</section>
+<section><h3>Odds contributions</h3>${contrib}<p>Tenure: age multiplies odds ×${num(od.tenure_mult)} vs 6-month peer (${pct(od.odds_young,1)} → ${pct(r.odds,1)}); tenure moves implied via odds</p><p>Cohort: <b>${cn}</b> (${esc(share)}) ${esc(ctext)}</p></section>
 <section><h3>Farm steps</h3>${steps}<div class="kv">${kv("Fees",fmtUsd(farm.fees))}${kv("Hours",num(farm.hours))}${kv("Days",num(farm.days))}${kv("Hold days",num(farm.hold_days))}${kv("Chain",esc(farm.chain))}${kv("Gas",num(farm.gas_per_tx))}</div></section>
 <section><h3>Peers</h3>${peers}</section>
 <section><h3>Sensitivity</h3>${sens}</section>
