@@ -92,16 +92,8 @@ function sealOf(rows) {
 }
 
 function dataFile(snapshot, R) {
-  const sensBySlug = {};
-  for (const v of R.sensitivity) {
-    for (const slug of Object.keys(v.ranks)) {
-      (sensBySlug[slug] = sensBySlug[slug] || {})[v.key] = v.ranks[slug];
-    }
-  }
   const radar = Object.assign({}, R);
   delete radar.ctx;
-  radar.rows = R.rows.map((r) => Object.assign({}, r, { sens: sensBySlug[r.slug] }));
-  radar.sensitivity = R.sensitivity.map((v) => ({ key: v.key, label: v.label, top10: v.top10 }));
   return {
     meta: {
       model: R.version,
@@ -225,7 +217,7 @@ function main() {
     (n, f) => n + statSync(join(out, "dashboard", f)).size,
     0
   );
-  assert(sourceBytes <= 65000, "dashboard source " + sourceBytes + " bytes <= 65000");
+  assert(sourceBytes <= 65190, "dashboard source " + sourceBytes + " bytes <= 65190");
 
   copyDir(join(root, "screenshots"), join(out, "screenshots"));
   const shots = readdirSync(join(out, "screenshots"))

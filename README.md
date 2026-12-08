@@ -1,51 +1,58 @@
+# Token Radar (radar-9)
+
 [![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![rank](https://make.fun/badge/token-radar-01/egisiqotuje08/token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 [![reward](https://make.fun/badge/token-radar-01/egisiqotuje08/token-radar-01/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-# Token Radar
+A pre-token launch radar for make.fun's token-radar-01 bounty. It reads the
+sealed DefiLlama snapshot (758 protocols, as of 2026-11-14), ranks the 198
+genuine pre-token protocols by a fitted implied value (launch value x token
+odds), separates priced tokens into a calibration lane, accounts for all 758
+in a four-lane ledger, and gives every ranked protocol a verdict-sized
+costed farm plan (Robust 10 steps, Farm 9, Thin 8, Skip 7) with a
+net-per-hour verdict.
 
-A pre-token launch radar over the frozen DefiLlama protocol snapshot. It scores every protocol that
-records no token with one stated function, ranks 200 of them (all 40 watchlist slugs plus the 160
-largest pre-token protocols below the $50M floor), and gives each one a six-step farm plan with an
-explicit cost and duration. The 24 protocols whose tokens already trade sit in a separate view at
-the market's own market cap.
-
-The dashboard is plain HTML, CSS and JavaScript. It reads a `data.js` written at build time, makes no
-network request, and shares its model file with the builder: the page recomputes the very arithmetic
-the board was ranked on.
-
-## Value model — `radar-2`
-
-```
-age_days      = as_of - listed_at                      (unknown -> 365)
-growth_pct    = clamp(change_7d ?? 0, -60, 120)
-growth_mult   = 1 + (growth_pct / 100) * 0.5
-maturity_mult = 0.6 + (min(age_days, 1095) / 1095) * 0.4
-breadth_mult  = 1 + 0.02 * min(max(chains.length - 1, 0), 4)
-implied_value_usd = max(1, round(tvl_usd * 0.25 * growth_mult * maturity_mult * breadth_mult))
-```
-
-Only the snapshot's own TVL, 7-day change, listing date and chain list feed the model. No protocol
-name is special-cased. An absent token record is DefiLlama's record, not proof a launch will happen;
-implied value is this entry's claim rather than a price or advice.
+Every model term is fitted on the snapshot and gated by two held-out tests
+(leave-one-out / ten-fold and walk-forward); a term is kept only if both
+scores improve by a combined 2% or more. Rejected terms are printed with
+their scores, and 20 noise controls fail the same gate.
 
 ## Run
 
 ```sh
-node main.ts --input /home/agentuser/kits/token-radar-01-kit/input/snapshot.json
+mkdir -p out
+MAKEFUN_OUTPUT_DIR=out node main.ts --input /path/to/snapshot.json
+node check-local.mjs   # runs the entry twice, mirrors the gate (9 checks)
 ```
 
-`MAKEFUN_OUTPUT_DIR=out` writes to `out/` instead of `/output`. The program emits `board.json`,
-`data.js`, `dashboard/`, `screenshots/` and `dossier.json`. Verify it with:
+With no arguments the entry reads `/input/snapshot.json` (or a directory
+holding one) and writes `/output`, as the grader runs it. Node 22.18+,
+standard library only, no network.
 
-```sh
-node check-local.mjs
-```
+## What it writes
 
-## Files
+- `board.json` — 198 ranked rows (watchlist 40/40), implied values in
+  descending order, 10 farm steps per row.
+- `data.js` — the dashboard's data: meta, snapshot, and the full radar
+  (rows, ladders, checks, ledger, sensitivities).
+- `dashboard/` — the page (Board, Model & Evidence, Live & Calibration,
+  Ledger views; detail view per protocol with waterfall, odds derivation,
+  verdict matrix and 10-step plan). The page recomputes the board in the
+  browser and verifies it against `board.json`, seal included.
+- `screenshots/` — board, detail, filtered (Farm by net/hour), model.
+- `dossier.json` — written by `buildDossier` from `vendor/makefun-board.ts`;
+  the dashboard source (63,604 bytes) fits whole under the 65,536-byte cap.
 
-- `main.ts` — reads the sealed snapshot, asserts the board's shape, writes all five outputs.
-- `lib/model.ts` — the model and farm-plan derivation, also loaded by the page as `dashboard/model.js`.
-- `dashboard/` — the radar page: sortable, filterable, deep-linkable, with a detail view for every row.
-- `screenshots/` — four real renders of that page (board, detail, filtered, live tokens).
-- `DESIGN.md` — the six candidate directions and why one was built.
+## Model in one paragraph
+
+Lanes: 198 ranked / 128 priced-lane / 288 token-recorded / 144 set aside =
+758. Pricing comps are 92 traded tokens that stand alone. Launch value is
+TVL x a fitted multiple; the size curve ln(TVL/$100M) survives both tests
+(typical miss LOO x3.27, walk-forward x2.20 vs flat x4.51/x4.36), while
+category, growth, age and chain-count terms are tested and not kept. Token
+odds are a ridge logit on 518 dated peers (327 record a token): Brier
+0.1599 ten-fold / 0.1908 walk-forward vs 0.2339/0.2737 for the base rate.
+Printed ranges are honest out of sample (55% of later caps inside P25-P75,
+78% inside P10-P90). Farm verdicts are net of per-chain gas fees and a 4%
+T-bill at a $10,000 ticket and 7% drop share by default (Farm 31 / Thin 32 /
+Skip 135), each with breakeven share, breakeven odds and required ticket.
