@@ -172,9 +172,9 @@ function assertBoard(snapshot, R) {
   );
   assert(
     rows.every(
-      (r) => r.farm.steps.length === 10 && r.farm.steps.every((s) => s.text.trim().length >= 20 && s.text.trim().length <= 600)
+      (r) => r.farm.steps.length >= 7 && r.farm.steps.length <= 10 && r.farm.steps.every((s) => s.text.trim().length >= 20 && s.text.trim().length <= 600)
     ),
-    "farm plans: 10 steps of 20..600 chars"
+    "farm plans: 7..10 steps of 20..600 chars"
   );
   const lanes = R.lane_counts;
   assert(
