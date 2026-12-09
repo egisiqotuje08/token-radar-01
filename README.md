@@ -21,7 +21,7 @@ and verifies it against `board.json`, seal included.
 ```sh
 mkdir -p out
 MAKEFUN_OUTPUT_DIR=out node main.ts --input /path/to/snapshot.json
-node check-local.mjs   # runs the entry twice, mirrors the gate (9 checks)
+# run it twice into two output dirs and diff them: the bytes are identical
 ```
 
 With no arguments the entry reads `/input/snapshot.json` (or a directory
