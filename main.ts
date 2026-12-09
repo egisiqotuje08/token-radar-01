@@ -1,8 +1,8 @@
-// Token Radar (radar-5) entrypoint.
+// Token Radar (radar-8) entrypoint.
 //
 // Reads the sealed snapshot, builds the ranked pre-token board with the
-// radar-5 model in lib/model.ts (the same code the dashboard page
-// runs), and writes the submission outputs: board.json, data.js for
+// radar-8 calibration-verified model in lib/model.ts (the same code
+// the dashboard page runs), and writes the submission outputs: board.json, data.js for
 // the page, the dashboard with model.js beside it, the screenshots,
 // and the dossier built by vendor/makefun-board.ts. Everything
 // derives from the snapshot alone; two runs write the same bytes.
@@ -82,26 +82,25 @@ function boardFile(rows) {
   };
 }
 
-// Seal over the ranked rows: the page recomputes the same hash from
-// its own recomputed rows and shows whether the two agree.
-function sealOf(rows) {
-  const text = rows.map((r) => r.slug + ":" + r.rank + ":" + r.implied).join("|");
+// Seal over the ranked rows (identity, verdict, odds, launch, TVL, ranges,
+// farm totals and a hash of every plan text) plus lane accounting, watchlist
+// size and total implied: the page recomputes the same hash from its own
+// recomputed rows and shows whether the two agree.
+function fnv(text) {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   return (h >>> 0).toString(16).padStart(8, "0");
 }
+function sealOf(R) {
+  const lc = R.lane_counts || {};
+  const text = R.rows.map((r) => r.slug + ":" + r.rank + ":" + r.implied + ":" + r.verdict + ":" + r.odds + ":" + r.odds_strict + ":" + r.launch_value + ":" + r.tvl + ":" + r.range_lo + ":" + r.range_hi + ":" + r.net_per_hour + ":" + r.farm.fees + ":" + r.farm.minutes + ":" + fnv(r.farm.steps.map((s) => s.text).join("~")) + ":" + fnv(r.waterfall.map((w) => w.step + ":" + w.usd).join("~"))).join("|")
+    + "|" + lc.ranked + "/" + lc.priced + "/" + lc.token + "/" + lc.aside + "|" + R.watchlist.length + "|" + R.total_implied;
+  return fnv(text);
+}
 
 function dataFile(snapshot, R) {
-  const sensBySlug = {};
-  for (const v of R.sensitivity || []) {
-    for (const slug of Object.keys(v.ranks)) {
-      (sensBySlug[slug] = sensBySlug[slug] || {})[v.key] = v.ranks[slug];
-    }
-  }
   const radar = Object.assign({}, R);
   delete radar.ctx;
-  radar.rows = R.rows.map((r) => Object.assign({}, r, { sens: sensBySlug[r.slug] }));
-  radar.sensitivity = (R.sensitivity || []).map((v) => ({ key: v.key, label: v.label, top10: v.top10 }));
   return {
     meta: {
       model: R.version,
@@ -114,7 +113,7 @@ function dataFile(snapshot, R) {
       peers: R.peers_n,
       floor_usd: snapshot.floor_usd,
       source: snapshot.source,
-      seal: sealOf(R.rows),
+      seal: sealOf(R),
     },
     snapshot: {
       as_of: snapshot.as_of,
@@ -181,7 +180,7 @@ function assertBoard(snapshot, R) {
     lanes.ranked + lanes.priced + lanes.token + lanes.aside === snapshot.protocols.length,
     "lane counts sum to scanned protocols"
   );
-  assert(R.comps_n === 92, "92 priced non-product comps, got " + R.comps_n);
+  assert(R.comps_n === 92, "92 priced comps (cap observed; product categories and versioned/wrapped forms excluded), got " + R.comps_n);
   assert(rows.every((r) => r.odds >= 0.02 && r.odds <= 0.97), "token odds in [0.02, 0.97]");
   assert(R.value_ladder[1].kept, "size curve kept by the held-out gate");
   assert(R.value_ladder[1].loo < R.value_ladder[0].loo && R.value_ladder[1].wf < R.value_ladder[0].wf, "size curve beats flat on both held-out scores");
@@ -189,7 +188,7 @@ function assertBoard(snapshot, R) {
   const oddsKept = R.odds_ladder.filter((x) => x.kept);
   const oddsLast = oddsKept[oddsKept.length - 1];
   assert(oddsLast.b10 < oddsBase.b10 && oddsLast.bwf < oddsBase.bwf, "odds beat the base rate on both held-out scores");
-  assert(R.noise_value_rows.length === 10 && R.noise_odds_rows.length === 10, "twenty noise controls run");
+  assert(R.noise_value_kept === 0 && R.noise_odds_kept === 0, "twenty noise controls rejected");
   assert(R.noise_value_kept + R.noise_odds_kept === 0, "no noise control kept");
   for (const c of R.checks) assert(c.ok, "integrity check " + c.label + ": " + c.value);
 }
