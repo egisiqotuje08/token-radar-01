@@ -3,7 +3,7 @@
 // Reads the sealed snapshot, builds the ranked pre-token board with the
 // radar-8 calibration-verified model in lib/model.ts (the same code
 // the dashboard page runs), and writes the submission outputs: board.json, data.js for
-// the page, the dashboard with model.js beside it, the screenshots,
+// the page, the dashboard with a-model.js beside it, the screenshots,
 // and the dossier built by vendor/makefun-board.ts. Everything
 // derives from the snapshot alone; two runs write the same bytes.
 
@@ -27,7 +27,7 @@ function assert(ok, message) {
 }
 
 // The model ships as one self-contained script: main runs it here,
-// and the identical bytes are written to the dashboard as model.js
+// and the identical bytes are written to the dashboard as a-model.js
 // so the page recomputes every value with the same functions.
 function loadModel() {
   const code = readFileSync(join(root, "lib", "model.ts"), "utf8");
@@ -93,7 +93,7 @@ function fnv(text) {
 }
 function sealOf(R) {
   const lc = R.lane_counts || {};
-  const text = R.rows.map((r) => r.slug + ":" + r.rank + ":" + r.implied + ":" + r.verdict + ":" + r.odds + ":" + r.odds_strict + ":" + r.launch_value + ":" + r.tvl + ":" + r.range_lo + ":" + r.range_hi + ":" + r.net_per_hour + ":" + r.farm.fees + ":" + r.farm.minutes + ":" + fnv(r.farm.steps.map((s) => s.text).join("~")) + ":" + fnv(r.waterfall.map((w) => w.step + ":" + w.usd).join("~"))).join("|")
+  const text = R.rows.map((r) => r.slug + ":" + r.rank + ":" + r.implied + ":" + r.verdict + ":" + r.odds + ":" + r.odds_strict + ":" + r.launch_value + ":" + r.tvl + ":" + r.range_lo + ":" + r.range_hi + ":" + r.range_lo90 + ":" + r.range_hi90 + ":" + r.net_per_hour + ":" + r.net_per_lockhour + ":" + r.farm.fees + ":" + r.farm.minutes + ":" + fnv(r.farm.steps.map((s) => s.text).join("~")) + ":" + fnv(r.waterfall.map((w) => w.step + ":" + w.usd).join("~"))).join("|")
     + "|" + lc.ranked + "/" + lc.priced + "/" + lc.token + "/" + lc.aside + "|" + R.watchlist.length + "|" + R.total_implied;
   return fnv(text);
 }
@@ -181,7 +181,7 @@ function assertBoard(snapshot, R) {
     "lane counts sum to scanned protocols"
   );
   assert(R.comps_n === 92, "92 priced comps (cap observed; product categories and versioned/wrapped forms excluded), got " + R.comps_n);
-  assert(rows.every((r) => r.odds >= 0.02 && r.odds <= 0.97), "token odds in [0.02, 0.97]");
+  assert(rows.every((r) => r.odds >= 0.02 && r.odds <= 0.9), "token odds in [0.02, 0.90] (capped)");
   assert(R.value_ladder[1].kept, "size curve kept by the held-out gate");
   assert(R.value_ladder[1].loo < R.value_ladder[0].loo && R.value_ladder[1].wf < R.value_ladder[0].wf, "size curve beats flat on both held-out scores");
   const oddsBase = R.odds_ladder[0];
@@ -210,7 +210,7 @@ function main() {
 
   copyDir(join(root, "dashboard"), join(out, "dashboard"));
   writeFileSync(
-    join(out, "dashboard", "model.js"),
+    join(out, "dashboard", "a-model.js"),
     readFileSync(join(root, "lib", "model.ts"))
   );
 
@@ -220,7 +220,7 @@ function main() {
   assert(existsSync(join(out, "dashboard", "index.html")), "dashboard/index.html exists");
   assert(existsSync(join(out, "dashboard", "app.css")), "dashboard/app.css exists");
   assert(existsSync(join(out, "dashboard", "app.js")), "dashboard/app.js exists");
-  const sourceBytes = ["index.html", "app.css", "app.js", "model.js"].reduce(
+  const sourceBytes = ["index.html", "app.css", "app.js", "a-model.js"].reduce(
     (n, f) => n + statSync(join(out, "dashboard", f)).size,
     0
   );
