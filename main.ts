@@ -1,64 +1,67 @@
-// Token Radar (radar-8) entrypoint.
+// Token Radar entrypoint (radar-8).
 //
-// Reads the sealed snapshot, builds the ranked pre-token board with the
-// radar-8 calibration-verified model in lib/model.ts (the same code
-// the dashboard page runs), and writes the submission outputs: board.json, data.js for
-// the page, the dashboard with a-model.js beside it, the screenshots,
-// and the dossier built by vendor/makefun-board.ts. Everything
-// derives from the snapshot alone; two runs write the same bytes.
+// One sealed snapshot in, five outputs out: board.json with the ranked
+// pre-token rows, data.js carrying the same computation for the page,
+// the dashboard with the model beside it as a-model.js, the four
+// screenshots, and the dossier assembled by vendor/makefun-board.ts.
+// The model in lib/model.ts does the ranking; this file only moves
+// bytes and refuses to finish when the board breaks its own rules.
+// Two runs over the same snapshot write byte-identical outputs.
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-board.ts";
 
-const root = dirname(fileURLToPath(import.meta.url));
+const here = dirname(fileURLToPath(import.meta.url));
 
-// Every gate the entry can check itself is asserted before the run is
-// allowed to finish: a failed assertion names itself on stderr and
-// the process exits nonzero, so a broken board never ships quietly.
-function fail(message) {
+// A broken board must never ship quietly: every self-check routes
+// through die(), which names the failure on stderr and exits nonzero.
+function die(message) {
   console.error("token radar: " + message);
   process.exit(1);
 }
 
-function assert(ok, message) {
-  if (!ok) fail("assertion failed: " + message);
+function check(ok, message) {
+  if (!ok) die("check failed: " + message);
 }
 
-// The model ships as one self-contained script: main runs it here,
-// and the identical bytes are written to the dashboard as a-model.js
-// so the page recomputes every value with the same functions.
-function loadModel() {
-  const code = readFileSync(join(root, "lib", "model.ts"), "utf8");
-  const mod = { exports: {} };
-  const run = new Function("module", "exports", code + "\nreturn module.exports;");
-  return run(mod, mod.exports);
+// The model is a single self-contained script. The builder runs it
+// here, and the dashboard receives the identical bytes as a-model.js
+// so the page recomputes every figure with the same functions.
+function readModel() {
+  const source = readFileSync(join(here, "lib", "model.ts"), "utf8");
+  const holder = { exports: {} };
+  const evaluate = new Function("module", "exports", source + "\nreturn module.exports;");
+  return evaluate(holder, holder.exports);
 }
 
-function parseArgs(argv) {
+function readArgs(argv) {
   const args = { input: "/input", output: process.env.MAKEFUN_OUTPUT_DIR || "/output" };
   for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--input" && argv[i + 1]) args.input = argv[++i];
-    else if (a.startsWith("--input=")) args.input = a.slice("--input=".length);
-    else if (a === "--output" && argv[i + 1]) args.output = argv[++i];
-    else if (a.startsWith("--output=")) args.output = a.slice("--output=".length);
+    const flag = argv[i];
+    if (flag === "--input" && argv[i + 1]) args.input = argv[++i];
+    else if (flag.startsWith("--input=")) args.input = flag.slice("--input=".length);
+    else if (flag === "--output" && argv[i + 1]) args.output = argv[++i];
+    else if (flag.startsWith("--output=")) args.output = flag.slice("--output=".length);
   }
   return args;
 }
 
-function readSnapshot(input) {
+function loadSnapshot(input) {
   let file = input;
   try {
     if (statSync(input).isDirectory()) file = join(input, "snapshot.json");
   } catch {
-    // not a directory: treat the path as the snapshot file itself
+    // Not a directory: the path itself is the snapshot file.
   }
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-function boardFile(rows) {
+// board.json keeps the ranked rows in the flat shape the server
+// checks read: identity, implied value, farm step texts, and the
+// per-row figures the page also shows.
+function boardDocument(rows) {
   return {
     rows: rows.map((r) => ({
       slug: r.slug,
@@ -82,23 +85,28 @@ function boardFile(rows) {
   };
 }
 
-// Seal over the ranked rows (identity, verdict, odds, launch, TVL, ranges,
-// farm totals and a hash of every plan text) plus lane accounting, watchlist
-// size and total implied: the page recomputes the same hash from its own
-// recomputed rows and shows whether the two agree.
-function fnv(text) {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return (h >>> 0).toString(16).padStart(8, "0");
-}
-function sealOf(R) {
-  const lc = R.lane_counts || {};
-  const text = R.rows.map((r) => r.slug + ":" + r.rank + ":" + r.implied + ":" + r.verdict + ":" + r.odds + ":" + r.odds_strict + ":" + r.launch_value + ":" + r.tvl + ":" + r.range_lo + ":" + r.range_hi + ":" + r.range_lo90 + ":" + r.range_hi90 + ":" + r.net_per_hour + ":" + r.net_per_lockhour + ":" + r.farm.fees + ":" + r.farm.minutes + ":" + fnv(r.farm.steps.map((s) => s.text).join("~")) + ":" + fnv(r.waterfall.map((w) => w.step + ":" + w.usd).join("~"))).join("|")
-    + "|" + lc.ranked + "/" + lc.priced + "/" + lc.token + "/" + lc.aside + "|" + R.watchlist.length + "|" + R.total_implied;
-  return fnv(text);
+// The seal hashes every ranked row (identity, verdict, odds, launch
+// value, TVL, ranges, farm totals, and a digest of each plan text and
+// waterfall), then the lane accounting, watchlist size, and total
+// implied. The page recomputes the same hash from its own rows and
+// reports whether the two agree.
+function fnv1a(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-function dataFile(snapshot, R) {
+function sealRows(R) {
+  const lanes = R.lane_counts || {};
+  const body = R.rows.map((r) => r.slug + ":" + r.rank + ":" + r.implied + ":" + r.verdict + ":" + r.odds + ":" + r.odds_strict + ":" + r.launch_value + ":" + r.tvl + ":" + r.range_lo + ":" + r.range_hi + ":" + r.range_lo90 + ":" + r.range_hi90 + ":" + r.net_per_hour + ":" + r.net_per_lockhour + ":" + r.farm.fees + ":" + r.farm.minutes + ":" + fnv1a(r.farm.steps.map((s) => s.text).join("~")) + ":" + fnv1a(r.waterfall.map((w) => w.step + ":" + w.usd).join("~"))).join("|")
+    + "|" + lanes.ranked + "/" + lanes.priced + "/" + lanes.token + "/" + lanes.aside + "|" + R.watchlist.length + "|" + R.total_implied;
+  return fnv1a(body);
+}
+
+// data.js carries everything the page needs to redraw and re-derive
+// the board: run metadata with the seal, the snapshot slice the
+// model reads, and the full radar result minus its working context.
+function dataDocument(snapshot, R) {
   const radar = Object.assign({}, R);
   delete radar.ctx;
   return {
@@ -113,7 +121,7 @@ function dataFile(snapshot, R) {
       peers: R.peers_n,
       floor_usd: snapshot.floor_usd,
       source: snapshot.source,
-      seal: sealOf(R),
+      seal: sealRows(R),
     },
     snapshot: {
       as_of: snapshot.as_of,
@@ -125,7 +133,7 @@ function dataFile(snapshot, R) {
   };
 }
 
-function copyDir(src, dst) {
+function copyFiles(src, dst) {
   mkdirSync(dst, { recursive: true });
   for (const name of readdirSync(src)) {
     if (name.startsWith(".")) continue;
@@ -134,32 +142,33 @@ function copyDir(src, dst) {
   }
 }
 
-function isPlainName(name) {
+function plainName(name) {
   return /^[A-Za-z0-9._-]{1,128}$/.test(name) && !name.startsWith(".") && !name.startsWith("-");
 }
 
 // The board must be exactly the board the snapshot implies: 198
-// ranked rows, every watchlist slug among them, ranks running
-// 1..198 with the implied value never rising, every slug drawn from
-// the snapshot with a sane value, ten farm steps of readable length
-// per row, the four lanes accounting for every scanned protocol,
-// odds inside their clamp, the size curve kept by the held-out gate,
-// odds beating the base rate on both held-out scores, twenty noise
-// controls run, and every integrity check green.
-function assertBoard(snapshot, R) {
+// ranked rows with every watchlist slug among them, ranks running
+// 1..198 while the implied value never rises, every slug drawn from
+// the snapshot with a sane value, farm plans of 10-14 readable steps,
+// the four lanes accounting for every scanned protocol, odds inside
+// their clamp, the size curve kept by the held-out gate and beating
+// the flat line on both held-out scores, odds beating the base rate
+// on both of theirs, twenty noise controls rejected, and every
+// integrity check green.
+function verifyBoard(snapshot, R) {
   const rows = R.rows;
-  assert(rows.length === 198, "198 ranked rows expected, got " + rows.length);
+  check(rows.length === 198, "198 ranked rows expected, got " + rows.length);
   const boardSlugs = new Set(rows.map((r) => r.slug));
-  assert(
+  check(
     snapshot.watchlist.every((s) => boardSlugs.has(s)),
     "every watchlist slug is on the board (40/40)"
   );
-  assert(
+  check(
     rows.every((r, i) => r.rank === i + 1 && (i === 0 || rows[i - 1].implied >= r.implied)),
     "implied value never rises down the board"
   );
   const snapSlugs = new Set(snapshot.protocols.map((p) => p.slug));
-  assert(
+  check(
     rows.every(
       (r) =>
         snapSlugs.has(r.slug) &&
@@ -169,71 +178,71 @@ function assertBoard(snapshot, R) {
     ),
     "slugs from the snapshot, implied in (0, 1e14]"
   );
-  assert(
+  check(
     rows.every(
       (r) => r.farm.steps.length >= 10 && r.farm.steps.length <= 14 && r.farm.steps.every((s) => s.text.trim().length >= 20 && s.text.trim().length <= 600)
     ),
     "farm plans: 10-14 steps of 20..600 chars"
   );
   const lanes = R.lane_counts;
-  assert(
+  check(
     lanes.ranked + lanes.priced + lanes.token + lanes.aside === snapshot.protocols.length,
     "lane counts sum to scanned protocols"
   );
-  assert(R.comps_n === 92, "92 priced comps (cap observed; product categories and versioned/wrapped forms excluded), got " + R.comps_n);
-  assert(rows.every((r) => r.odds >= 0.02 && r.odds <= 0.9), "token odds in [0.02, 0.90] (capped)");
-  assert(R.value_ladder[1].kept, "size curve kept by the held-out gate");
-  assert(R.value_ladder[1].loo < R.value_ladder[0].loo && R.value_ladder[1].wf < R.value_ladder[0].wf, "size curve beats flat on both held-out scores");
+  check(R.comps_n === 92, "92 priced comps (cap observed; product categories and versioned/wrapped forms excluded), got " + R.comps_n);
+  check(rows.every((r) => r.odds >= 0.02 && r.odds <= 0.9), "token odds in [0.02, 0.90] (capped)");
+  check(R.value_ladder[1].kept, "size curve kept by the held-out gate");
+  check(R.value_ladder[1].loo < R.value_ladder[0].loo && R.value_ladder[1].wf < R.value_ladder[0].wf, "size curve beats flat on both held-out scores");
   const oddsBase = R.odds_ladder[0];
   const oddsKept = R.odds_ladder.filter((x) => x.kept);
   const oddsLast = oddsKept[oddsKept.length - 1];
-  assert(oddsLast.b10 < oddsBase.b10 && oddsLast.bwf < oddsBase.bwf, "odds beat the base rate on both held-out scores");
-  assert(R.noise_value_kept === 0 && R.noise_odds_kept === 0, "twenty noise controls rejected");
-  assert(R.noise_value_kept + R.noise_odds_kept === 0, "no noise control kept");
-  for (const c of R.checks) assert(c.ok, "integrity check " + c.label + ": " + c.value);
+  check(oddsLast.b10 < oddsBase.b10 && oddsLast.bwf < oddsBase.bwf, "odds beat the base rate on both held-out scores");
+  check(R.noise_value_kept === 0 && R.noise_odds_kept === 0, "twenty noise controls rejected");
+  check(R.noise_value_kept + R.noise_odds_kept === 0, "no noise control kept");
+  for (const c of R.checks) check(c.ok, "integrity check " + c.label + ": " + c.value);
 }
 
-function main() {
-  const args = parseArgs(process.argv.slice(2));
-  const snapshot = readSnapshot(args.input);
+function run() {
+  const args = readArgs(process.argv.slice(2));
+  const snapshot = loadSnapshot(args.input);
   if (!Array.isArray(snapshot.protocols) || !Array.isArray(snapshot.watchlist)) {
-    fail("snapshot has no protocols/watchlist arrays");
+    die("snapshot has no protocols/watchlist arrays");
   }
-  const model = loadModel();
+  const model = readModel();
   const R = model.buildRadar(snapshot);
-  assertBoard(snapshot, R);
+  verifyBoard(snapshot, R);
 
   const out = args.output;
   mkdirSync(join(out, "dashboard"), { recursive: true });
-  writeFileSync(join(out, "board.json"), JSON.stringify(boardFile(R.rows)) + "\n");
-  writeFileSync(join(out, "data.js"), "window.RADAR_DATA = " + JSON.stringify(dataFile(snapshot, R)) + ";\n");
+  writeFileSync(join(out, "board.json"), JSON.stringify(boardDocument(R.rows)) + "\n");
+  writeFileSync(join(out, "data.js"), "window.RADAR_DATA = " + JSON.stringify(dataDocument(snapshot, R)) + ";\n");
 
-  copyDir(join(root, "dashboard"), join(out, "dashboard"));
+  copyFiles(join(here, "dashboard"), join(out, "dashboard"));
   writeFileSync(
     join(out, "dashboard", "a-model.js"),
-    readFileSync(join(root, "lib", "model.ts"))
+    readFileSync(join(here, "lib", "model.ts"))
   );
 
-  // The page ships whole or not at all: its three files present, and
-  // the four-file source small enough that the dossier text can
-  // hold every byte of it without a cut.
-  assert(existsSync(join(out, "dashboard", "index.html")), "dashboard/index.html exists");
-  assert(existsSync(join(out, "dashboard", "app.css")), "dashboard/app.css exists");
-  assert(existsSync(join(out, "dashboard", "app.js")), "dashboard/app.js exists");
+  // The page ships whole or not at all: its three files present,
+  // and the four-file source small enough that the dossier text
+  // can hold every byte of it without a cut.
+  check(existsSync(join(out, "dashboard", "index.html")), "dashboard/index.html exists");
+  check(existsSync(join(out, "dashboard", "app.css")), "dashboard/app.css exists");
+  check(existsSync(join(out, "dashboard", "app.js")), "dashboard/app.js exists");
   const sourceBytes = ["index.html", "app.css", "app.js", "a-model.js"].reduce(
     (n, f) => n + statSync(join(out, "dashboard", f)).size,
     0
   );
-  assert(sourceBytes <= 65340, "dashboard source " + sourceBytes + " bytes <= 65340");
+  check(sourceBytes <= 65340, "dashboard source " + sourceBytes + " bytes <= 65340");
 
-  copyDir(join(root, "screenshots"), join(out, "screenshots"));
+  copyFiles(join(here, "screenshots"), join(out, "screenshots"));
   const shots = readdirSync(join(out, "screenshots"))
     .filter((n) => !n.startsWith("."))
     .sort();
-  assert(shots.length >= 3 && shots.length <= 4, "3..4 screenshots, found " + shots.length);
+  check(shots.length >= 3 && shots.length <= 4, "3..4 screenshots, found " + shots.length);
   for (const name of shots) {
-    assert(
-      isPlainName(name) && statSync(join(out, "screenshots", name)).size <= 512 * 1024,
+    check(
+      plainName(name) && statSync(join(out, "screenshots", name)).size <= 512 * 1024,
       "screenshots/" + name + ": plain name, <= 512 KiB"
     );
   }
@@ -242,9 +251,9 @@ function main() {
   writeFileSync(join(out, "dossier.json"), dossier);
   const text = JSON.parse(Buffer.from(dossier).toString("utf8")).text;
   const textBytes = Buffer.byteLength(text, "utf8");
-  assert(!text.includes("[Cut at"), "dossier text holds every dashboard file whole");
-  assert(textBytes <= 65536, "dossier text " + textBytes + " bytes <= 65536");
-  assert(dossier.length <= 1572864, "dossier " + dossier.length + " bytes <= 1.5 MiB");
+  check(!text.includes("[Cut at"), "dossier text holds every dashboard file whole");
+  check(textBytes <= 65536, "dossier text " + textBytes + " bytes <= 65536");
+  check(dossier.length <= 1572864, "dossier " + dossier.length + " bytes <= 1.5 MiB");
 
   const boardSlugs = new Set(R.rows.map((r) => r.slug));
   const watchFound = snapshot.watchlist.filter((s) => boardSlugs.has(s)).length;
@@ -269,4 +278,4 @@ function main() {
   );
 }
 
-main();
+run();
