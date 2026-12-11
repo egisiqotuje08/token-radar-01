@@ -1,49 +1,45 @@
-# Token Radar — design notes
+# Design note — Token Radar dashboard
 
-A dark console for reading 758 protocols at a glance. The page is one
-hash-routed document (`dashboard/index.html` + `app.css` + `app.js`) fed by
-`data.js` and `model.js`; no framework, no network, no webfonts.
+The page is a working instrument, not a landing page: a dense
+board an analyst can interrogate, with every number traceable to
+the model that produced it.
 
-## Palette and type
+## Layout
 
-- Ground: deep navy `#0B1220`, panels `#111C33` / `#0D172B`, hairlines
-  `#1F2D4D` and `#2A3B60`.
-- Signals: teal `#2DD4BF` for the radar accent and "Farm now", blue
-  `#60A5FA` for "Farm small", amber `#F59E0B` for watchlist badges and
-  "Watch", red `#F87171` / green `#34D399` for 7d direction and risk flags.
-- Type: system sans at 13.5px with tabular numerals everywhere, so money
-  columns line up; monospace only for the model formula and slider values.
-- Shape: 8px radius panels, pill badges, 8px spacing rhythm, sticky table
-  headers, a radar-scope mark (teal ring, sweep, amber blip) in the brand.
+- A header strip names the model version, the snapshot date, the
+  total implied value and the ranked count, and states that the
+  page refits live.
+- Six evidence cards lead: out-of-sample miss against the flat
+  baseline, range coverage against the stated bands, odds Brier
+  against the base rate, terms kept with placebos rejected, the
+  Farm count with the best net per hour, and the watchlist with
+  the full ledger count.
+- A checks strip shows the ten integrity checks green, the blind
+  category-out miss beside the flat miss, and the live seal
+  verdict (the page recomputes the board and compares its seal
+  with `board.json`).
+- A lane accounting bar splits the 758 scanned protocols into
+  ranked, traded, unproven and set-aside, with the reason counts
+  spelled out, so no protocol disappears silently.
+- The board table is sortable and filterable by lane, verdict,
+  watchlist and free text. Implied value carries a log-scaled
+  bar; odds carry a proportional bar; imputed age or growth is
+  marked with its P25–P75 interval instead of a false point.
+- A detail drawer per row shows the allocation at risk, the drop
+  slice, fees broken into gas, bridge, slip, borrow and risk
+  haircuts, carry, net and net per lock-hour, the full dated
+  farm plan with a copy button, the value waterfall, sensitivities
+  (7d +5pt, +1y age, age-free and strict odds with rank deltas),
+  the odds contributions and the five nearest peers.
+- Calibration, blind/noise and range-honesty panels close the
+  page: Brier decomposition with bins, category-out and de-leak
+  results, corner rank stability, and stated versus observed
+  band coverage.
 
-## Views
+## Visual language
 
-- **Board** — KPI strip (758 scanned, 198 ranked, watchlist 40/40, LOO/WF
-  multipliers, live apart), the six-check integrity strip recomputed in
-  page, implied-value-by-category bars, then the sortable, filterable
-  198-row board with pin-to-compare and CSV export.
-- **Detail** — rank header with implied value, odds, Net/hr and EV density;
-  a dollar waterfall from TVL through fitted core, category, growth,
-  maturity and breadth; odds derivation (category rate × age-band rate);
-  "what moves this value" sensitivities; and the 10-step costed farm plan
-  as a numbered timeline with cost/time pills.
-- **Model, Placebo & Sandbox** — LOO and walk-forward multiplier cards,
-  held-out split table, the hash-placebo control table, per-term ablation
-  verdicts, top-10 ablation overlap, and sliders that re-rank the board
-  live through `sandboxRank()`.
-- **Live & Calibration** — the top 24 live tokens kept apart from the
-  board, and the category calibration table (raw median, shrunk, applied
-  multiplier).
-- **Ledger** — all 758 protocols in four lanes (ranked / live / token
-  recorded / set aside), searchable, each with its lane reason.
-
-## Interaction rules
-
-- Hash routing carries view, filters, sort, protocol and compare pins, so
-  every state deep-links (the four screenshots are board, detail,
-  watchlist-filtered board, and model view).
-- Compare tray pins at most three protocols and highlights the best cell
-  per column.
-- Everything numeric on screen is recomputed by `model.js` from the
-  snapshot embedded in `data.js`; the screenshots and the code cannot
-  drift apart without the integrity strip turning red.
+Tabular numerals throughout, an 8px spacing rhythm, sticky table
+headers, verdict badges (Farm green, Marginal amber, Skip grey),
+and lane colours matched between the accounting bar and the
+table badges. The drawer traps focus, closes on Escape, and
+returns focus to the row that opened it.

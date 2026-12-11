@@ -1,1 +1,0 @@
-{"checks":["node check-local.mjs","node check-dossier.mjs"],"entrypoint":"main.ts","model":"radar-4","session":"token-radar-01-v4"}

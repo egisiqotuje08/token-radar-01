@@ -1,51 +1,59 @@
-[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/egisiqotuje08/token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/egisiqotuje08/token-radar-01/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+# Token Radar — radar-8
 
-# Token Radar
+A pre-token launch radar over the sealed snapshot: 758 protocols
+scanned, 198 ranked, the 40-protocol watchlist complete on the
+board. For every ranked protocol the entry estimates a launch
+value, the odds a token is recorded, their product (the implied
+value the board sorts by), honest P25–P75 and P10–P90 ranges, and
+a costed farming plan with a Farm / Marginal / Skip verdict.
 
-A pre-token launch radar over the frozen DefiLlama protocol snapshot. It scores every protocol that
-records no token with one stated function, ranks 200 of them (all 40 watchlist slugs plus the 160
-largest pre-token protocols below the $50M floor), and gives each one a six-step farm plan with an
-explicit cost and duration. The 24 protocols whose tokens already trade sit in a separate view at
-the market's own market cap.
+## How it works
 
-The dashboard is plain HTML, CSS and JavaScript. It reads a `data.js` written at build time, makes no
-network request, and shares its model file with the builder: the page recomputes the very arithmetic
-the board was ranked on.
+- **Lanes.** Each protocol lands in one of four lanes: ranked
+  (pre-token, no recorded token), priced (mcap > 0, a size-curve
+  comp, never ranked), token (a token is recorded but trading is
+  unproven), or aside (product, versioned or wrapped forms).
+  Lane counts sum to the 758 scanned protocols.
+- **Launch value.** A ridge size curve on ln(TVL / $100M) fitted
+  on the 92 priced comps, with category ridge terms. Terms are
+  kept only when they beat the flat median on both held-out
+  scores (leave-one-out and walk-forward) by at least 2% with a
+  bootstrap sign rate of at least 90%. Ten noise placebos are
+  rejected in both models.
+- **Token odds.** A logistic model on listed tenure (age),
+  family, size, 7d growth and category share, fitted on 518
+  peers with leave-one-out odds for peers and full-fit odds
+  otherwise, Platt-calibrated and capped at 90%. Ten-fold Brier
+  0.1529 and walk-forward 0.1758 against the base rate.
+- **Ranges.** A 200-draw bootstrap over comp and peer resamples
+  gives rank ranges and odds quantiles; walk-forward coverage is
+  0.50 for the stated P25–P75 band and 0.80 for P10–P90.
+- **Farming plans.** Each row carries 10–14 dated steps with
+  minutes, transaction counts and dollar costs that sum to the
+  plan fees. The verdict compares the expected drop slice
+  (7.5% of implied, share-weighted) against fees plus carry at
+  $25/hour: Farm clears, Marginal is near, Skip does not pay.
 
-## Value model — `radar-2`
+## Run it
 
 ```
-age_days      = as_of - listed_at                      (unknown -> 365)
-growth_pct    = clamp(change_7d ?? 0, -60, 120)
-growth_mult   = 1 + (growth_pct / 100) * 0.5
-maturity_mult = 0.6 + (min(age_days, 1095) / 1095) * 0.4
-breadth_mult  = 1 + 0.02 * min(max(chains.length - 1, 0), 4)
-implied_value_usd = max(1, round(tvl_usd * 0.25 * growth_mult * maturity_mult * breadth_mult))
-```
-
-Only the snapshot's own TVL, 7-day change, listing date and chain list feed the model. No protocol
-name is special-cased. An absent token record is DefiLlama's record, not proof a launch will happen;
-implied value is this entry's claim rather than a price or advice.
-
-## Run
-
-```sh
-node main.ts --input /home/agentuser/kits/token-radar-01-kit/input/snapshot.json
-```
-
-`MAKEFUN_OUTPUT_DIR=out` writes to `out/` instead of `/output`. The program emits `board.json`,
-`data.js`, `dashboard/`, `screenshots/` and `dossier.json`. Verify it with:
-
-```sh
+bun run main.ts --input <snapshot dir> --output <output dir>
 node check-local.mjs
+node check-dossier.mjs
 ```
+
+The run is deterministic: two runs write identical bytes. The
+dashboard page recomputes the board from the same model code
+(`lib/model.ts`, shipped to the page as `a-model.js`) and checks
+its seal against `board.json`.
 
 ## Files
 
-- `main.ts` — reads the sealed snapshot, asserts the board's shape, writes all five outputs.
-- `lib/model.ts` — the model and farm-plan derivation, also loaded by the page as `dashboard/model.js`.
-- `dashboard/` — the radar page: sortable, filterable, deep-linkable, with a detail view for every row.
-- `screenshots/` — four real renders of that page (board, detail, filtered, live tokens).
-- `DESIGN.md` — the six candidate directions and why one was built.
+- `main.ts` — entrypoint: snapshot in, board/data/dashboard/
+  screenshots/dossier out, every gate asserted before exit.
+- `lib/model.ts` — the radar-8 model, shared by the entrypoint
+  and the dashboard page.
+- `dashboard/` — the board page (index, styles, script).
+- `screenshots/` — four captures of the board and detail views.
+- `vendor/makefun-board.ts` — the kit's dossier builder.
+- `ANALISIS.md` — the full method note.
