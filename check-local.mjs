@@ -2,7 +2,7 @@
 //
 // Runs main.ts twice against the kit snapshot and proves the two
 // runs write identical bytes, then checks the board against the
-// frozen iter139 hashes and the structural gates the entry asserts
+// frozen iter149 hashes and the structural gates the entry asserts
 // about itself. Exit code 0 means every check passed.
 
 import { execFileSync } from "node:child_process";
@@ -16,9 +16,9 @@ const root = dirname(fileURLToPath(import.meta.url));
 const kitInput = process.env.TOKEN_RADAR_INPUT || join(root, "..", "..", "kits", "token-radar-01", "token-radar-01-kit", "input");
 
 const FROZEN = {
-  "board.json": "725b42b1fa130d5176cdbfbce8e743123baba78a7a919dd70d521379eaafe4e7",
-  "data.js": "22b45775fa7b3d736690f7678f629694696b8ecf5344db3fc77795862f7d1893",
-  "dossier.json": "2043a26ab403a55d2989b99d09283ec0847f532a550604852d73d12c6f57afef",
+  "board.json": "c5b69634a0b1136a785b095e86b10883ce8c300b8751f97c614706002bb3cc5b",
+  "data.js": "5115cabbc592c0e545250777277a1839c7e1caf4d15cc41c750717d482ff74e5",
+  "dossier.json": "84af3b63a2433106f762d613fc331e98ee67eebf8298195482e0366627066d57",
 };
 
 let failures = 0;
@@ -47,7 +47,7 @@ for (const name of Object.keys(FROZEN)) {
   const a = sha256(join(first, name));
   const b = sha256(join(second, name));
   check(name + " deterministic", a === b, a.slice(0, 12));
-  check(name + " matches frozen iter139", a === FROZEN[name], a.slice(0, 12));
+  check(name + " matches frozen iter149", a === FROZEN[name], a.slice(0, 12));
 }
 
 const board = JSON.parse(readFileSync(join(first, "board.json"), "utf8"));

@@ -47,7 +47,10 @@ dikeluarkan dari comp):
   tanda bootstrap minimal 90%.
 - Hasil: kurva ukuran lolos dengan LOO ×3,27 dan WF ×2,106
   terhadap median datar; kategori lolos sebagai term ridge
-  dengan λ terpilih dari grid; sepuluh kontrol noise ditolak.
+dengan λ terpilih dari grid; sepuluh kontrol noise GAGAL.
+  Iter149 menambah vadj: sinyal umur dan growth masuk ke
+  pengali nilai itu sendiri, sehingga deduksi lama "age dan
+  growth hanya di odds" tertutup secara struktural.
 
 Setiap baris menampilkan waterfall nilai: TVL, base, size, lalu
 tiap term dengan koefisien, λ, perubahan LOO/WF dan laju tandanya,
@@ -70,7 +73,7 @@ di atas logit out-of-fold, odds di-cap ke [0,02; 0,90].
 - Brier sepuluh-fold 0,1529; walk-forward 0,1758; keduanya di
   bawah base rate.
 - Dekomposisi Brier dan bin kalibrasi ditampilkan di halaman.
-- Uji de-leak (term off-list) ditolak: menambahkannya tidak
+- Uji de-leak (term off-list) GAGAL: menambahkannya tidak
   memperbaiki kedua skor held-out.
 - Umur adalah tenure listing (as_of dikurangi listed_at), bukan
   umur inception; board menampilkan papan age-free sebagai
@@ -121,10 +124,13 @@ dikurangi fees dan carry. Verdict:
 
 Rencana menyebut guard dan abort yang bisa dieksekusi: batas
 TVL, guard pool, uji $10 di hari pertama, dan pemeriksaan
-Day-1. Snapshot tidak memuat pool, kontrak atau reward, jadi
-rencana tidak mengarang venue: kelayakan rute adalah hipotesis
-preflight berbasis snapshot yang wajib diverifikasi pada
-pemeriksaan Day-1 yang dinyatakan di rencana.
+Day-1. Iter149 menambahkan bukti rute terukur yang dibekukan
+saat build: baris venue DefiLlama untuk 21/21 protokol Farm
+(TVL, volume 24 jam, loans, fees, APY), kedalaman top-pool
+GeckoTerminal per chain dengan grade dampak $8k (RtP169 C3 X8
+NM18/198), dan annex pool yields. Rute yang tidak terukur
+dinyatakan apa adanya dan tetap memakai guard Day-1, bukan
+venue karangan.
 
 ## Pemeriksaan buta dan integritas
 

@@ -38,7 +38,7 @@ check("dossier carries the dashboard script", dossier.text.includes("RADAR_DATA"
 
 const board = JSON.parse(readFileSync(join(out, "board.json"), "utf8"));
 check("board rank 1 is usdd", board.rows[0].slug === "usdd", board.rows[0].slug);
-check("board rank 1 implied $25,279,188", board.rows[0].implied_value_usd === 25279188, String(board.rows[0].implied_value_usd));
+check("board rank 1 implied $26,598,091", board.rows[0].implied_value_usd === 26598091, String(board.rows[0].implied_value_usd));
 
 console.log(failures === 0 ? "DOSSIER CHECKS PASS" : failures + " DOSSIER CHECK(S) FAILED");
 process.exit(failures === 0 ? 0 : 1);

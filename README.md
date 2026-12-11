@@ -15,9 +15,12 @@ a costed farming plan with a Farm / Marginal / Skip verdict.
   unproven), or aside (product, versioned or wrapped forms).
   Lane counts sum to the 758 scanned protocols.
 - **Launch value.** A ridge size curve on ln(TVL / $100M) fitted
-  on the 92 priced comps, with category ridge terms. Terms are
-  kept only when they beat the flat median on both held-out
-  scores (leave-one-out and walk-forward) by at least 2% with a
+  on the 92 priced comps, with category ridge terms and a
+  value adjustment (vadj) that carries the age and growth
+  signals into the value multiple itself, so value and odds no
+  longer split the same evidence twice. Terms are kept only
+  when they beat the flat median on both held-out scores
+  (leave-one-out and walk-forward) by at least 2% with a
   bootstrap sign rate of at least 90%. Ten noise placebos are
   rejected in both models.
 - **Token odds.** A logistic model on listed tenure (age),
@@ -28,6 +31,13 @@ a costed farming plan with a Farm / Marginal / Skip verdict.
 - **Ranges.** A 200-draw bootstrap over comp and peer resamples
   gives rank ranges and odds quantiles; walk-forward coverage is
   0.50 for the stated P25–P75 band and 0.80 for P10–P90.
+- **Route evidence.** Farm plans carry measured venue evidence
+  frozen at build time: DefiLlama venue rows for the 21 Farm
+  protocols (TVL, 24h volume, loans, fees, APY), GeckoTerminal
+  top-pool depth per chain with an $8k impact grade, and a
+  yields-pool annex. Routes are graded RtP169 C3 X8 NM18/198;
+  where no pool is measured the plan says so and keeps its
+  Day-1 verification guard instead of inventing a venue.
 - **Farming plans.** Each row carries 10–14 dated steps with
   minutes, transaction counts and dollar costs that sum to the
   plan fees. The verdict compares the expected drop slice

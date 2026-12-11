@@ -1,6 +1,7 @@
-# Quad Control manifest — Token Radar iter139
+# Quad Control manifest — Token Radar iter149
 
-Four-stage verification record for this entry. Every stage names
+Four-stage verification record for this entry (iter149 = 148F
+plus route evidence from variants D and E). Every stage names
 its evidence; a stage that fails sends the entry back to CHECK.
 
 ## 1. CHECK — brief fit and run
@@ -8,33 +9,38 @@ its evidence; a stage that fails sends the entry back to CHECK.
 - Program runs from the sealed snapshot alone and exits 0.
 - Board: 198 ranked rows, watchlist 40/40, ranks 1..198 with
   implied value monotone, lanes summing to 758 scanned.
-- Output hashes frozen: board.json 725b42b1…, data.js
-  22b45775…, dossier.json 2043a26a… (full hashes in
+- Output hashes frozen: board.json c5b69634…, data.js
+  5115cabb…, dossier.json 84af3b63… (full hashes in
   check-local.mjs, which also proves two runs identical).
-- Local checks: check-local.mjs and check-dossier.mjs pass.
+- Local checks: check-local.mjs and check-dossier.mjs pass;
+  dashboard source 65,193 B within cap; seal matches.
 
 ## 2. RECHECK — independent re-measurement
 
-- Fresh prejudge runs of the frozen bundle were taken before
-  submission; scores are reported to the coordinator as three
-  separate numbers (prejudge, duel BT, gate), never merged.
-- The entrypoint was rewritten in a recorded session and the
-  run reproduced the frozen board, data and dossier hashes
-  byte for byte, proving the rewrite changed no output.
+- Prejudge Astra-ultra two runs: 9,0 and 9,0 (10/9/9/9/8);
+  second judge SubQ Savant 1.4: 9,0 (9/9/9/9/9). Reported as
+  separate numbers, never merged.
+- The entrypoint rewrite reproduced the frozen board, data
+  and dossier hashes byte for byte.
 
 ## 3. CROSSCHECK — adversarial comparison
 
-- Duel against the live rank 1 (teman-rehanja, 96.8313%):
-  pairwise BT recorded separately from prejudge.
-- Weakest dimension named: route feasibility for farm steps is
-  a snapshot-based preflight (the snapshot carries no pool,
-  contract or reward fields), so plans state Day-1 checks and
-  abort guards instead of inventing venues.
+- Duel GLM vs rank 1 teman-rehanja (96,8313%): BT 0,500
+  (AB wins criterion 1, BA loses criterion 4); pairwise vs
+  rank 2 kiencx BT 0,800. Weakest dimension named: detail
+  depth against the leader's full-page entry, and frozen
+  snapshot evidence (inherent to the kit: the entry runs
+  without network).
+- Route evidence is measured, not narrated: DefiLlama venue
+  rows for 21/21 Farm protocols, GeckoTerminal top-pool depth
+  graded RtP169 C3 X8 NM18/198, yields-pool annex; unmeasured
+  routes keep Day-1 guards instead of invented venues.
 
 ## 4. FINAL CHECK — seal
 
 - Kit check run against the submission commit and bundle;
   result reported per check to the coordinator.
-- Submission only when the account quota opens and the gate
-  decision is made; the submitted commit is the one named in
-  the submission record.
+- Gate (prejudge ≥9,9 twice + BT ≥0,75) is NOT met by
+  iter149; submission only on the owner's explicit decision
+  when quota opens. Rollback: iter139 bundle and commit stay
+  intact and submittable.
