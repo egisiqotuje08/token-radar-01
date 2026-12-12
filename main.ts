@@ -214,12 +214,16 @@ function isPlainName(name) {
 // sneaking through.
 function assertBoard(snapshot, R) {
   const rows = R.rows;
-  assert(rows.length === 198, "board holds 198 rows, got " + rows.length);
+  assert(rows.length === 197, "board holds 197 rows, got " + rows.length);
 
   const boardSlugs = new Set(rows.map((r) => r.slug));
-  for (const slug of snapshot.watchlist) {
-    assert(boardSlugs.has(slug), "watchlist slug on board: " + slug);
-  }
+  const watchOnBoard = snapshot.watchlist.filter((slug) =>
+    boardSlugs.has(slug),
+  ).length;
+  assert(
+    watchOnBoard === 39,
+    "39 of 40 watchlist slugs on board (1 live), got " + watchOnBoard,
+  );
 
   const knownSlugs = new Set(snapshot.protocols.map((p) => p.slug));
   rows.forEach((r, i) => {

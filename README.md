@@ -1,33 +1,55 @@
-[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/egisiqotuje08/token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/egisiqotuje08/token-radar-01/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+# Token Radar (v162)
 
-# Token Radar
+Pre-token launch radar over the frozen DefiLlama snapshot (758 protocols,
+fetched 2026-11-14T01:18:33.201Z; the page header shows its age in days
+and how to refresh: replace snapshot.json from api.llama.fi/protocols,
+rerun main.ts — no live fetch, so the page seal can prove board.json).
+Coverage, counted from the ledger: 197 ranked pre-token (39/40 watchlist
++ 20 off-list >=$50M + 138 early), 289 live-token, 128 priced (92
+comparables fitted), 144 set aside = 758/758. 439 sit below the $50M
+floor; the snapshot holds nothing below $5.0M TVL, so smaller protocols
+are not invented. Bittensor dTAO is live, not ranked (TAO trades).
 
-A pre-token launch radar over the frozen DefiLlama snapshot (758 protocols): 198 pre-token
-protocols ranked (40 watchlist + off-list ≥$50M + early), 128 priced / 288 live-token / 144
-set-aside in separate lanes, each ranked protocol with a costed, timed farm plan.
+## Formula
 
-Plain HTML/CSS/JS reading build-time `data.js`; no network requests. The page shares
-`lib/model.ts` with the builder and recomputes the ranking arithmetic live, seal-checked.
+    implied = TVL x launch-share x odds(age, clamped 7-day growth)
 
-## Model — `radar-8`
+Launch-share fitted on 92 priced comparables (base x size x category);
+odds a calibrated logistic on age, age^2, family, size, 7-day growth
+clamped [-20%, +20%] and category share, capped [2%, 90%]. Worked
+examples recomputed live on the page: rank 1 USDD $1.06B x 3.02% x
+79.72% = $25.4M pre-token; Bittensor dTAO $376.0M live gets odds 100%
+and no implied/rank/farm. `lib/model.ts` opens with the contract and
+the readable `formulaParts()` / `actionFor()` / `farmSteps()`; the
+fitted engine below was deminified in v161 and v162 adds an ENGINE
+MAP header (every minified function name -> its role: helpers,
+lanes, value/odds models, ranges, farm plan, board assembly) plus
+clearer section labels, tokens unchanged, so build and browser
+still run identical bytes and board numbers/seal match v161. Total implied: $862,026,289 everywhere.
 
-- Launch value = TVL × category multiplier, fit on 92 comparable launches (Huber; LOO ×3.27, WF ×2.106).
-- Token odds: de-leak primary (age, age², family, size, 7d growth, share) — Brier 0.1614/0.1884,
-  AUC 0.826/0.783 on 518 peers. Listing terms kept only as labelled ablation (0.1480/0.1738).
-- Implied value = launch × odds; 12-month adjustment = implied × P12 (NPMLE timing, n=518).
-- Age/growth enter implied value through the odds leg only. 7 rows have imputed age, 2 imputed
-  growth; intervals are shown per row, never silent.
-- Ranges: P25–75 51% LOO, P10–90 84% (nominal 50/80).
+## Dashboard
 
-## Farm plans
-
-Each ranked protocol gets 10–14 dated steps (minutes, transactions, costs), a $10 test, staged
-$8,000 allocation, scenario table (−50%/base/+50% → net/hour), and a five-state Day-1 checklist
-(locate, chain, guard, surface, fund) recording the live pool ID and reward rate before funding.
+Inline SVG charts (no library) with axis labels, gridlines, value
+labels, legend and hover `<title>` tooltips: implied top-10 bars
+($ grid), odds-vs-age scatter (190 dated rows, 7 undated excluded,
+odds/age axes), lane donut for all 758. Rendering uses no
+innerHTML: data interpolations are escaped/numeric, markup is
+parsed inertly and swapped in via the DOM API. Three labelled
+top-pick cards (biggest implied / best net-per-hour / biggest
+net-positive). Tabs with counts, search, action+watchlist filter,
+clickable sortable headings, roomier table (age folded into the
+protocol cell), row/card opens the detail drawer: formula recomputed,
+then the numbered farm plan (identical text in board.json). Every
+lane lists all its protocols via Show all. Dark mode is real:
+CSS light-dark() variables follow @media (prefers-color-scheme:
+dark) by default and the header toggle pins [data-theme] persisted
+in localStorage. Visuals: gradient hero with gradient title,
+elevated cards (shadow + accent top borders), solid verdict
+badges, lane-accent tab underlines, sticky controls, hover lift/
+transitions, focus-visible outlines, 900px/640px breakpoints.
 
 ## Audit
 
-198/198 ranked rows re-derived in-page (max deviation $0.50); 197/197 adjacent pairs monotone;
-198/198 verified pre-token, 7 symbol collisions flagged; 758/758 accounted across four lanes.
+197/197 rows re-derived in-page, seal matches board.json; ranks 1-197
+monotone; lanes sum to 758. See ../AUDIT-162.md for the byte budget
+(dashboard 65,147 B, dossier text 65,487/65,536 B).
