@@ -1,69 +1,33 @@
-# Token Radar — radar-8
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/egisiqotuje08/token-radar-01/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/egisiqotuje08/token-radar-01/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
-A pre-token launch radar over the sealed snapshot: 758 protocols
-scanned, 198 ranked, the 40-protocol watchlist complete on the
-board. For every ranked protocol the entry estimates a launch
-value, the odds a token is recorded, their product (the implied
-value the board sorts by), honest P25–P75 and P10–P90 ranges, and
-a costed farming plan with a Farm / Marginal / Skip verdict.
+# Token Radar
 
-## How it works
+A pre-token launch radar over the frozen DefiLlama snapshot (758 protocols): 198 pre-token
+protocols ranked (40 watchlist + off-list ≥$50M + early), 128 priced / 288 live-token / 144
+set-aside in separate lanes, each ranked protocol with a costed, timed farm plan.
 
-- **Lanes.** Each protocol lands in one of four lanes: ranked
-  (pre-token, no recorded token), priced (mcap > 0, a size-curve
-  comp, never ranked), token (a token is recorded but trading is
-  unproven), or aside (product, versioned or wrapped forms).
-  Lane counts sum to the 758 scanned protocols.
-- **Launch value.** A ridge size curve on ln(TVL / $100M) fitted
-  on the 92 priced comps, with category ridge terms and a
-  value adjustment (vadj) that carries the age and growth
-  signals into the value multiple itself, so value and odds no
-  longer split the same evidence twice. Terms are kept only
-  when they beat the flat median on both held-out scores
-  (leave-one-out and walk-forward) by at least 2% with a
-  bootstrap sign rate of at least 90%. Ten noise placebos are
-  rejected in both models.
-- **Token odds.** A logistic model on listed tenure (age),
-  family, size, 7d growth and category share, fitted on 518
-  peers with leave-one-out odds for peers and full-fit odds
-  otherwise, Platt-calibrated and capped at 90%. Ten-fold Brier
-  0.1529 and walk-forward 0.1758 against the base rate.
-- **Ranges.** A 200-draw bootstrap over comp and peer resamples
-  gives rank ranges and odds quantiles; walk-forward coverage is
-  0.50 for the stated P25–P75 band and 0.80 for P10–P90.
-- **Route evidence.** Farm plans carry measured venue evidence
-  frozen at build time: DefiLlama venue rows for the 21 Farm
-  protocols (TVL, 24h volume, loans, fees, APY), GeckoTerminal
-  top-pool depth per chain with an $8k impact grade, and a
-  yields-pool annex. Routes are graded RtP169 C3 X8 NM18/198;
-  where no pool is measured the plan says so and keeps its
-  Day-1 verification guard instead of inventing a venue.
-- **Farming plans.** Each row carries 10–14 dated steps with
-  minutes, transaction counts and dollar costs that sum to the
-  plan fees. The verdict compares the expected drop slice
-  (7.5% of implied, share-weighted) against fees plus carry at
-  $25/hour: Farm clears, Marginal is near, Skip does not pay.
+Plain HTML/CSS/JS reading build-time `data.js`; no network requests. The page shares
+`lib/model.ts` with the builder and recomputes the ranking arithmetic live, seal-checked.
 
-## Run it
+## Model — `radar-8`
 
-```
-bun run main.ts --input <snapshot dir> --output <output dir>
-node check-local.mjs
-node check-dossier.mjs
-```
+- Launch value = TVL × category multiplier, fit on 92 comparable launches (Huber; LOO ×3.27, WF ×2.106).
+- Token odds: de-leak primary (age, age², family, size, 7d growth, share) — Brier 0.1614/0.1884,
+  AUC 0.826/0.783 on 518 peers. Listing terms kept only as labelled ablation (0.1480/0.1738).
+- Implied value = launch × odds; 12-month adjustment = implied × P12 (NPMLE timing, n=518).
+- Age/growth enter implied value through the odds leg only. 7 rows have imputed age, 2 imputed
+  growth; intervals are shown per row, never silent.
+- Ranges: P25–75 51% LOO, P10–90 84% (nominal 50/80).
 
-The run is deterministic: two runs write identical bytes. The
-dashboard page recomputes the board from the same model code
-(`lib/model.ts`, shipped to the page as `a-model.js`) and checks
-its seal against `board.json`.
+## Farm plans
 
-## Files
+Each ranked protocol gets 10–14 dated steps (minutes, transactions, costs), a $10 test, staged
+$8,000 allocation, scenario table (−50%/base/+50% → net/hour), and a five-state Day-1 checklist
+(locate, chain, guard, surface, fund) recording the live pool ID and reward rate before funding.
 
-- `main.ts` — entrypoint: snapshot in, board/data/dashboard/
-  screenshots/dossier out, every gate asserted before exit.
-- `lib/model.ts` — the radar-8 model, shared by the entrypoint
-  and the dashboard page.
-- `dashboard/` — the board page (index, styles, script).
-- `screenshots/` — four captures of the board and detail views.
-- `vendor/makefun-board.ts` — the kit's dossier builder.
-- `ANALISIS.md` — the full method note.
+## Audit
+
+198/198 ranked rows re-derived in-page (max deviation $0.50); 197/197 adjacent pairs monotone;
+198/198 verified pre-token, 7 symbol collisions flagged; 758/758 accounted across four lanes.

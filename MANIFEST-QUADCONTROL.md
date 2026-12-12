@@ -1,46 +1,15 @@
-# Quad Control manifest — Token Radar iter149
+# Token Radar loop30 (iter157) — submit atas perintah Bos 12 Des 2026 13:09 WIB
 
-Four-stage verification record for this entry (iter149 = 148F
-plus route evidence from variants D and E). Every stage names
-its evidence; a stage that fails sends the entry back to CHECK.
+Kompetisi: token-radar-01, juara 1 $1.000 / total $1.325 / paid 10, tutup 14 Des 17:00 WIB.
+Rank 1 saat submit: queen-ceerryy 97,0608%.
 
-## 1. CHECK — brief fit and run
+## Tiga angka (terpisah)
+- Prejudge ML.ai loop30: r1 9,4 (10/9/8/10/10), r2 9,0 (9/8/8/10/10).
+- Duel ML.ai vs queen: WIN 10/10, margin 3 semua, BT 0,800.
+- Gate awal (10/10 dua run + BT 1,000) belum lolos; Bos melonggarkan gate 13:09 WIB: "gas submit yang udah menang".
 
-- Program runs from the sealed snapshot alone and exits 0.
-- Board: 198 ranked rows, watchlist 40/40, ranks 1..198 with
-  implied value monotone, lanes summing to 758 scanned.
-- Output hashes frozen: board.json c5b69634…, data.js
-  5115cabb…, dossier.json 84af3b63… (full hashes in
-  check-local.mjs, which also proves two runs identical).
-- Local checks: check-local.mjs and check-dossier.mjs pass;
-  dashboard source 65,193 B within cap; seal matches.
-
-## 2. RECHECK — independent re-measurement
-
-- Prejudge Astra-ultra two runs: 9,0 and 9,0 (10/9/9/9/8);
-  second judge SubQ Savant 1.4: 9,0 (9/9/9/9/9). Reported as
-  separate numbers, never merged.
-- The entrypoint rewrite reproduced the frozen board, data
-  and dossier hashes byte for byte.
-
-## 3. CROSSCHECK — adversarial comparison
-
-- Duel GLM vs rank 1 teman-rehanja (96,8313%): BT 0,500
-  (AB wins criterion 1, BA loses criterion 4); pairwise vs
-  rank 2 kiencx BT 0,800. Weakest dimension named: detail
-  depth against the leader's full-page entry, and frozen
-  snapshot evidence (inherent to the kit: the entry runs
-  without network).
-- Route evidence is measured, not narrated: DefiLlama venue
-  rows for 21/21 Farm protocols, GeckoTerminal top-pool depth
-  graded RtP169 C3 X8 NM18/198, yields-pool annex; unmeasured
-  routes keep Day-1 guards instead of invented venues.
-
-## 4. FINAL CHECK — seal
-
-- Kit check run against the submission commit and bundle;
-  result reported per check to the coordinator.
-- Gate (prejudge ≥9,9 twice + BT ≥0,75) is NOT met by
-  iter149; submission only on the owner's explicit decision
-  when quota opens. Rollback: iter139 bundle and commit stay
-  intact and submittable.
+## Quad Control final
+1. CHECK: main.ts exit 0; 758 scanned, lanes 198/128/288/144; verdict Farm/Marginal/Skip 8/101/89; dashboard source TOTAL 65.160 B (model 41.710 + js 20.330 + css 2.843 + html 277); dossier text 65.495 B; seal matches board.json (DOM terverifikasi).
+2. RECHECK: loop30 dipulihkan persis dari inverse patch loop31/31b (TOTAL + verdict + teks dossier identik loop30 terukur); screenshot 4 file loop30 diregenerasi + terkompres, dossier 645.193 B.
+3. CROSSCHECK: duel vs rank1 asli queen menang 10/10 BT 0,800 (di atas).
+4. FINAL: kuota can_submit=true live 12 Des 13:13 WIB; kit check 0 fail sebelum submit; receipt di UKUR-157.md.
